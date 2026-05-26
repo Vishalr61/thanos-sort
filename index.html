@@ -162,8 +162,12 @@
       <div class="panel-heading-row">
         <h3 class="panel-heading">Universe</h3>
         <div class="view-toggle" role="radiogroup" aria-label="Sort view">
-          <button type="button" class="view-toggle-btn active" data-view="chips">Chips</button>
-          <button type="button" class="view-toggle-btn" data-view="bars">Bars</button>
+          <button type="button" class="view-toggle-btn active" data-view="chips" title="Chips view" aria-label="Chips view">
+            <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true"><rect x="1" y="1" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="8" y="1" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="1" y="8" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="8" y="8" width="5" height="5" rx="1.2" fill="currentColor"/></svg>
+          </button>
+          <button type="button" class="view-toggle-btn" data-view="bars" title="Bars view" aria-label="Bars view">
+            <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true"><rect x="1" y="7" width="3" height="6" rx="0.6" fill="currentColor"/><rect x="5.5" y="4" width="3" height="9" rx="0.6" fill="currentColor"/><rect x="10" y="1" width="3" height="12" rx="0.6" fill="currentColor"/></svg>
+          </button>
         </div>
       </div>
       <div class="chips" id="panelChips" aria-live="polite"></div>
