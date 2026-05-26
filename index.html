@@ -26,6 +26,7 @@
   <canvas id="canvas"></canvas>
 
   <header class="header-area">
+    <p class="title-tagline">Perfectly balanced, as all things should be</p>
     <button class="title-toggle" id="panelToggle" type="button" aria-expanded="false" aria-label="Toggle details panel">
       <svg class="title-glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <!-- Stylized gauntlet glyph: an inverted V with stones -->
@@ -128,6 +129,7 @@
     </button>
   </div>
 
+  <div class="snap-flash" id="snapFlash" aria-hidden="true"></div>
   <div class="tooltip" id="tooltip"></div>
 
   <!-- Screen-reader live region: announces snap results / sort completions -->
@@ -331,5 +333,12 @@
     }
   </script>
   <script type="module" src="js/app.js"></script>
+  <footer class="tech-badge" aria-label="Built with">
+    <span class="tech-badge-item">Three.js</span>
+    <span class="tech-badge-sep">·</span>
+    <span class="tech-badge-item">Web Audio API</span>
+    <span class="tech-badge-sep">·</span>
+    <span class="tech-badge-item">Vanilla JS</span>
+  </footer>
 </body>
 </html>

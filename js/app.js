@@ -524,6 +524,21 @@ function flashMessage(text) {
   messageEl.classList.remove('final');
 }
 
+function triggerSnapDrama() {
+  // Full-screen burst flash
+  const flashEl = document.getElementById('snapFlash');
+  if (flashEl) {
+    flashEl.classList.remove('fire');
+    void flashEl.offsetWidth; // reflow to restart animation
+    flashEl.classList.add('fire');
+  }
+  // Globe camera shake
+  canvas.classList.remove('shake');
+  void canvas.offsetWidth;
+  canvas.classList.add('shake');
+  canvas.addEventListener('animationend', () => canvas.classList.remove('shake'), { once: true });
+}
+
 function snapshot() {
   history.push({
     people: people.map((p) => ({ ...p })),
@@ -546,6 +561,7 @@ function runRemove(plan) {
 
   snapQuoteEl.textContent = randomQuote();
   snapBtn.classList.add('snap-feedback');
+  triggerSnapDrama();
   playSnap();
   snapBtn.disabled = true;
 
@@ -597,6 +613,7 @@ function runReality(plan) {
   }
   snapQuoteEl.textContent = randomQuote();
   snapBtn.classList.add('snap-feedback');
+  triggerSnapDrama();
   playSnap();
   snapBtn.disabled = true;
 
@@ -1370,3 +1387,70 @@ function animate() {
   renderer.render(scene, camera);
 }
 animate();
+
+// ─── Auto-snap demo (fires once after 6s if user hasn't interacted) ───
+let autoSnapTimer = null;
+let autoSnapFired = false;
+
+function cancelAutoSnap() {
+  if (autoSnapTimer) { clearTimeout(autoSnapTimer); autoSnapTimer = null; }
+}
+
+function scheduleAutoSnap() {
+  if (autoSnapFired) return;
+  cancelAutoSnap();
+  autoSnapTimer = setTimeout(() => {
+    if (autoSnapFired || busy) return;
+    autoSnapFired = true;
+    // Only auto-snap if we're in Thanos mode and nobody has interacted yet
+    if (currentAlgo === 'thanos' && people.length === INITIAL_SIZE && snapCount === 0) {
+      startAmbient();
+      runMode();
+    }
+  }, 6000);
+}
+
+['click', 'keydown', 'touchstart'].forEach(ev => {
+  window.addEventListener(ev, () => { autoSnapFired = true; cancelAutoSnap(); }, { once: true, passive: true });
+});
+
+// ─── Idle world rotation (cycles worlds every 12s until user picks one) ───
+const SHOWCASE_WORLDS = ['earth', 'vormir', 'sakaar', 'titan', 'knowhere', 'asgard'];
+let worldRotateIdx = 0;
+let worldRotateTimer = null;
+let worldRotateStopped = false;
+
+function stopWorldRotation() {
+  worldRotateStopped = true;
+  if (worldRotateTimer) { clearInterval(worldRotateTimer); worldRotateTimer = null; }
+}
+
+function startWorldRotation() {
+  if (worldRotateStopped) return;
+  worldRotateTimer = setInterval(() => {
+    if (worldRotateStopped || busy) return;
+    worldRotateIdx = (worldRotateIdx + 1) % SHOWCASE_WORLDS.length;
+    const id = SHOWCASE_WORLDS[worldRotateIdx];
+    const resolved = setWorld(id);
+    if (worldCurrent) worldCurrent.textContent = resolved.label;
+  }, 12000);
+}
+
+// Stop rotation when user interacts with the world picker
+worldTrigger?.addEventListener('click', stopWorldRotation, { once: true });
+
+// Start the timer after onboarding is dismissed or immediately if already onboarded
+const _onboardEl = document.getElementById('onboarding');
+if (_onboardEl && !_onboardEl.hidden) {
+  const _obs = new MutationObserver(() => {
+    if (_onboardEl.hasAttribute('hidden')) {
+      _obs.disconnect();
+      scheduleAutoSnap();
+      startWorldRotation();
+    }
+  });
+  _obs.observe(_onboardEl, { attributes: true });
+} else {
+  scheduleAutoSnap();
+  startWorldRotation();
+}

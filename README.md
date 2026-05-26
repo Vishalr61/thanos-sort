@@ -1,161 +1,137 @@
 # Thanos Sort
 
-> **Perfectly balanced. As all things should be.**
+<div align="center">
 
-Snap your fingers. Half the universe disintegrates. The remaining elements are "sorted" — because we said so.
+**Perfectly balanced. As all things should be.**
 
-**Live:** [https://vishalr61.github.io/thanos-sort/](https://vishalr61.github.io/thanos-sort/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-→_thanos--sort-c49020?style=for-the-badge&labelColor=090806)](https://vishalr61.github.io/thanos-sort/)
+[![Three.js](https://img.shields.io/badge/Three.js-0.160-049ef4?style=for-the-badge&logo=threedotjs&logoColor=white&labelColor=000)](https://threejs.org)
+[![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-ES_Modules-f7df1e?style=for-the-badge&logo=javascript&logoColor=black&labelColor=222)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
 
-A 3D Earth populated by 50 named souls. Click the gauntlet, half disintegrate. Repeat until balanced. Underneath the joke is a real algorithmic-visualization toy that grew its own depth — six Infinity Stones, four real sorting algorithms, seeded URLs, an achievement system, a career dashboard, and a procedural ambient soundscape.
+*Snap your fingers. Half the universe disintegrates. The rest are "sorted" — because we said so.*
+
+</div>
 
 ---
 
-## How "Thanos Sort" works
+## What is this?
 
+A 3D sorting visualizer built around the joke that Thanos's snap is O(log n) — but it grew real depth. Six Infinity Stones each change how the snap works. Four classical sorting algorithms animate in comparison. A procedural soundscape reacts to the population. Fifteen achievements are hidden in the logic. And every universe can be shared with a `?seed=` URL.
+
+No framework. No bundler required. Just Three.js, Web Audio, and ~3 000 lines of vanilla JS.
+
+---
+
+## Highlights
+
+| | |
+|---|---|
+| **3D globe** | Three.js scene with atmosphere shader, Fresnel rim glow, dust particles, and a 2 400-point procedural starfield |
+| **6 worlds** | Switch between Earth (NASA photo), Vormir, Sakaar, Asgard, Titan, and Knowhere — each with procedural terrain |
+| **6 Infinity Stones** | Each changes snap behaviour: undo, immortality, annihilation, replacement, manual selection |
+| **4 sort algorithms** | Bubble, Quick, Merge, Bogosort — all as ES generator functions, animated step-by-step |
+| **Race mode** | Run all three sane algorithms back-to-back with a winner card. Thanos wins anyway. |
+| **Procedural audio** | Web Audio API only — crowd murmur that thins as population drops, tactile snap chord, end-game swell |
+| **Seeded universes** | `?seed=abc123` in the URL reproduces the exact same starting population and snap outcomes |
+| **15 achievements** | Unlocked through play, with toast notifications and a career stats dashboard |
+| **Cinematic snap** | Flash burst + globe shake on every snap; end-game camera dolly to the last survivor |
+
+---
+
+## The "algorithm"
+
+```
 1. Look at your array.
-2. **Snap.** Randomly delete half the elements.
-3. Repeat until at most one element remains.
-4. That (or nothing) is your sorted result.
+2. SNAP — randomly delete half the elements.
+3. Repeat until ≤ 1 element remains.
+4. Done. Balanced.
+```
 
 | Complexity | Value |
-|------------|-------|
-| Time       | O(log n) snaps, O(n) casualties |
-| Space      | O(n/2) — half the universe |
-| Stability  | Irrelevant. Nothing is stable in the face of the snap. |
+|---|---|
+| Time | O(log n) snaps, O(n) casualties |
+| Space | O(n/2) — half the universe |
+| Stability | Irrelevant |
 
 ---
 
-## Features
+## Six Infinity Stones
 
-### The snap
-- 3D globe rendered with Three.js, dots scattered across real continents
-- Disintegrate animation with dust particles, synchronized chip strike + fade in the panel
-- Procedural ambient crowd murmur that thins out as the population drops
-- Mobile haptic triple-pulse on snap (Android)
-
-### Six Infinity Stones
-
-Each stone changes how the snap works:
-
-| Stone     | Color  | Effect |
-|-----------|--------|--------|
-| Space     | Blue   | Default — half disappear at random |
-| Time      | Green  | Undo the last snap |
-| Soul      | Orange | Sacrifice one to make another immortal |
-| Mind      | Yellow | Manually mark survivors; gauntlet removes the rest |
-| Power     | Purple | Total annihilation |
-| Reality   | Red    | Half disappear; fresh identities replace them |
-
-### Real algorithms (for comparison)
-- **Bubble Sort** — O(n²)
-- **Quick Sort** — O(n log n) avg
-- **Merge Sort** — O(n log n)
-- **Bogosort** — O((n+1)!), runs only on 5 elements because the math is brutal
-- **Race mode** — runs Bubble → Quick → Merge in sequence with a stats card showing the winner. Thanos Sort wins anyway.
-
-### Quality of life
-- **Seeded URLs** (`?seed=abc123`) so two people can compare the same starting universe
-- **15 achievements** unlockable through play (First Snap, Infinity Saga, Hecatomb, Speed Demon…)
-- **Career stats** persisted in `localStorage` — total snaps, total eliminated, fastest sort, mode usage breakdown
-- **Custom name import** — paste a list, upload a `.txt`/`.csv`, or randomize from the stock pool
-- **Population sparkline** in the panel showing remaining souls per snap
-- **Cancellable mid-sort** — click the gauntlet during a sort or hit `Esc`
-
-### Accessibility & UX
-- Keyboard shortcuts (`Space`, `R`, `1`–`6`, `I`, `P`, `A`, `K`, `Esc`)
-- Focus trap in modals; return-focus on close
-- `aria-live` announcements for snap results
-- Keyboard-tabbable chips that mirror dot clicks for Mind/Soul selection
-- `prefers-reduced-motion` honored throughout
-- Mobile bottom-sheet panel with grab handle
-- Settings popover: animation speed, sound, motion-reduce, sparkline visibility
-
-### Visual polish
-- Procedural starfield (2400 points across two depth layers, parented to the camera so it stays fixed during auto-rotate)
-- Animated nebula behind the globe — aurora-like color drift
-- Fresnel rim-glow atmosphere shader on the globe silhouette
-- Per-stone gauntlet pose + mode-tinted radial glow
-- Chip particle explosion on snap
-- Animated dot spawn on Reset (easeOutBack stagger)
-- End-game cinematic — camera dollies to the survivor, soft chord swells, nebula brightens
-- First-visit hero intro + onboarding tour
-- OG meta tags for social-share previews
+| Stone | Effect |
+|---|---|
+| 🔵 **Space** | Half disappear at random |
+| 🟢 **Time** | Undo the last snap |
+| 🟠 **Soul** | Sacrifice one to grant another immortality |
+| 🟡 **Mind** | Manually select survivors; snap removes the rest |
+| 🟣 **Power** | Total annihilation |
+| 🔴 **Reality** | Half disappear, fresh identities replace them |
 
 ---
 
 ## Keyboard shortcuts
 
 | Key | Action |
-|-----|--------|
-| `Space` | Snap (or cancel a running sort) |
-| `R` | Reset universe (new seed) |
-| `1`–`6` | Select stone |
-| `A` | Focus algorithm dropdown |
-| `I` | Open import names modal |
+|---|---|
+| `Space` | Snap / cancel sort |
+| `R` | Reset universe |
+| `1` – `6` | Select stone |
+| `A` | Open algorithm picker |
+| `I` | Import custom names |
 | `P` | Toggle side panel |
-| `K` | Toggle shortcuts cheat-sheet |
-| `Esc` | Dismiss overlays / cancel sort |
-| `?` (FAB) | Show shortcuts cheat-sheet |
+| `K` / `?` | Keyboard cheat-sheet |
+| `Esc` | Dismiss overlays |
 
 ---
 
 ## Run locally
 
-### Option A — Vite (recommended for development)
-
+### Vite (hot reload)
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:3000
+npm test           # 23 unit tests via Vitest
+npm run build      # production build → dist/
 ```
 
-Opens at `http://localhost:3000` with hot module reload.
-
+### Static (no build step)
 ```bash
-npm run build   # produces /dist
-npm test        # runs the Vitest suite
+npx serve .        # importmap in index.html handles Three.js
 ```
 
-### Option B — static server (no build step)
-
-The app is ES modules + importmap, so any static file server works:
-
-```bash
-npx serve .
-```
-
-The `gh-pages` deploy workflow uses this static approach — see `.github/workflows/deploy-pages.yml`.
+The GitHub Pages deploy uses the static path — see `.github/workflows/deploy-pages.yml`.
 
 ---
 
 ## Architecture
 
+The app is one orchestrator (`app.js`) wiring pure, independently-testable modules:
+
 ```
 js/
-├── app.js          ─ main orchestrator: state, UI wiring, event handlers
-├── globe.js        ─ Three.js scene, atmosphere shader, dots, halos, stars
-├── data.js         ─ name pool, land coordinates, continent polygons
-├── modes.js        ─ six stone modes — pure plan() functions
-├── sorts.js        ─ real algorithms as generators
-├── chips.js        ─ panel pill rendering + animations
-├── bars.js         ─ canvas bar visualizer for sorts
-├── sound.js        ─ Web Audio: procedural snap, ambient murmur, tactile cues
-├── achievements.js ─ 15 achievement definitions + toast component
-├── settings.js     ─ user preferences (localStorage)
-├── stats.js        ─ career stats (localStorage)
-├── history.js      ─ undo stack for Time Stone
-├── rng.js          ─ mulberry32 seedable PRNG
-├── counter.js      ─ animated number ticker + SVG sparkline
-└── state.js        ─ central state proxy (scaffolded for future migration)
+├── app.js          — state, DOM wiring, event handlers (single source of mutation)
+├── globe.js        — Three.js scene, atmosphere shader, dots, particles, starfield
+├── worlds.js       — world catalog + procedural world generator
+├── terrain.js      — canvas-based procedural surface & cloud textures
+├── modes.js        — six stone modes as pure plan() functions (tested)
+├── sorts.js        — Bubble/Quick/Merge/Bogo as generator functions (tested)
+├── rng.js          — mulberry32 seedable PRNG — all randomness routes through here
+├── chips.js        — panel pill view + animations
+├── bars.js         — canvas bar visualizer
+├── sound.js        — Web Audio: snap, murmur, chord (no audio files)
+├── achievements.js — 15 achievements + toast UI
+├── stats.js        — career stats (localStorage)
+├── settings.js     — user preferences (localStorage)
+├── history.js      — undo stack for Time Stone
+├── counter.js      — animated number ticker + SVG sparkline
+└── state.js        — central state proxy (scaffolded)
 ```
 
-## Tech stack
+**Design constraints worth noting:**
+- Two deploy modes (static importmap + Vite) must coexist — all Three.js addon imports use `three/addons/` to satisfy both
+- All randomness flows through `rng.js` so `?seed=` URLs are fully deterministic
+- `modes.js`, `sorts.js`, and `rng.js` are pure — the test suite relies on this boundary
 
-- **Three.js** for the 3D globe and post-processing
-- **Vanilla JS** (ES modules) — no framework
-- **Vite** for development / optional build
-- **Vitest** for testing
-- **Web Audio API** for all audio (no external sound files)
-- **localStorage** for persistence (achievements, stats, settings, onboarding state)
+---
 
 ## Tests
 
@@ -163,21 +139,19 @@ js/
 npm test
 ```
 
-23 unit tests covering:
-- `rng.js` — determinism, range, shuffle
-- `sorts.js` — every algorithm produces sorted output, stats correctness
-- `modes.js` — every `plan()` returns the right shape for valid and invalid inputs
+23 unit tests (Vitest) covering determinism in `rng.js`, sort correctness in `sorts.js`, and plan shapes in `modes.js`.
 
 ---
 
-## Why?
+## Tech stack
 
-Because Thanos is inevitable.
-
-## License
-
-MIT. The snap does not care about copyright.
+- [Three.js](https://threejs.org) — 3D rendering, shaders, particles
+- Web Audio API — all sound, procedurally generated
+- Vanilla JS (ES Modules) — no framework
+- Vite — dev server + optional build
+- Vitest — unit tests
+- CSS custom properties + `mix-blend-mode` — theming and nebula effect
 
 ---
 
-*Built with care. Snap responsibly.*
+*Because Thanos is inevitable. Snap responsibly.*
