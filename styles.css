@@ -679,6 +679,54 @@ body.panel-open .title-chevron {
   color: #6b5d4f;
   letter-spacing: 0.05em;
 }
+
+/* ─── Balance Challenge goal banner ─── */
+.goal-banner {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.32rem 0.85rem;
+  margin-bottom: 0.2rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  font-family: 'Exo 2', sans-serif;
+  line-height: 1;
+  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+}
+.goal-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.goal-target {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--gold);
+}
+.goal-gap {
+  font-size: 0.72rem;
+  color: var(--text);
+}
+/* Within one halving of the target — a Space snap may overshoot. */
+.goal-banner.danger {
+  border-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--warn) 30%, transparent);
+}
+.goal-banner.danger .goal-target { color: var(--warn); }
+.goal-banner.won {
+  border-color: var(--survivor);
+  background: color-mix(in srgb, var(--survivor) 18%, transparent);
+}
+.goal-banner.won .goal-target { color: var(--survivor); }
+.goal-banner.lost {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+}
+.goal-banner.lost .goal-target { color: var(--danger); }
 .reset-btn {
   font-family: 'Exo 2', sans-serif;
   font-weight: 600;
@@ -1437,6 +1485,33 @@ body.panel-open .title-chevron {
   transition: background 0.2s, transform 0.15s;
 }
 .endgame-btn:hover { background: rgba(122, 85, 16, 0.7); transform: scale(1.05); }
+.endgame-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Win/loss tinting for the Balance Challenge result overlay. */
+.endgame.loss .endgame-title {
+  background: linear-gradient(135deg, #fff 0%, #ef4444 55%, #b91c1c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 20px rgba(239, 68, 68, 0.5));
+}
+.endgame.win .endgame-title {
+  background: linear-gradient(135deg, #fff 0%, #6b9c7a 45%, #facc15 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.55));
+}
+.endgame-streak {
+  font-family: 'Cinzel', serif;
+  letter-spacing: 0.12em;
+  font-size: 0.85rem;
+  color: var(--gold);
+  opacity: 0.9;
+}
 
 /* ─── Onboarding ─── */
 .onboarding {

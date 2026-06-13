@@ -118,6 +118,11 @@
   </header>
 
   <div class="ui">
+    <div class="goal-banner" id="goalBanner" aria-live="polite">
+      <span class="goal-label">Balance</span>
+      <span class="goal-target" id="goalTarget">—</span>
+      <span class="goal-gap" id="goalGap"></span>
+    </div>
     <button class="snap-btn gauntlet-btn" id="snapBtn" type="button" aria-label="Snap">
       <img class="gauntlet-img" src="assets/gauntlet.svg" alt="" width="110" height="110" />
     </button>
@@ -234,7 +239,11 @@
   <div id="endgame" class="endgame" aria-hidden="true">
     <h1 class="endgame-title" id="endgameTitle">—</h1>
     <p class="endgame-sub" id="endgameSub">—</p>
-    <button type="button" id="endgameClose" class="endgame-btn">Continue</button>
+    <p class="endgame-streak" id="endgameStreak" hidden></p>
+    <div class="endgame-actions">
+      <button type="button" id="endgameRewind" class="endgame-btn" hidden>↺ Rewind last snap</button>
+      <button type="button" id="endgameClose" class="endgame-btn">Continue</button>
+    </div>
   </div>
 
   <!-- First-visit onboarding -->

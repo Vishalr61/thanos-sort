@@ -48,6 +48,9 @@ const resetBtn = document.getElementById('resetBtn');
 const panelToggle = document.getElementById('panelToggle');
 const sidePanel = document.getElementById('sidePanel');
 const snapQuoteEl = document.getElementById('snapQuote');
+const goalBanner = document.getElementById('goalBanner');
+const goalTargetEl = document.getElementById('goalTarget');
+const goalGapEl = document.getElementById('goalGap');
 const algorithmSelect = document.getElementById('algorithmSelect');
 const stonesRow = document.getElementById('stonesRow');
 const modeHintEl = document.getElementById('modeHint');
@@ -178,6 +181,56 @@ let currentAlgo = 'thanos';
 let selected = []; // ordered list of selected person indices (for Soul/Mind)
 let immortalSet = new Set(); // person identities (by name+lat+lng) that cannot be removed
 let busy = false; // true during a snap animation or sort run
+
+// ─── Balance Challenge ───
+// Each universe asks you to land on an EXACT survivor count. Overshoot below it
+// and the universe is lost. The target is derived from the seed (independent of
+// the snap RNG stream, so shared seeds still disintegrate the same people) and
+// is reachable: Space halves, Soul trims one at a time, Mind picks survivors,
+// Time rewinds a fatal snap.
+const BALANCE_TOL = 0; // widen (>0) to allow a forgiving band around the target
+let balanceTarget = computeTarget();
+let runOver = false; // locked after a win/loss until reset or a Time-stone rewind
+
+function hashStr(s) {
+  let h = 2166136261;
+  s = String(s);
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function computeTarget() {
+  // Aim low enough that the first halving overshoots a naive player, but always
+  // solvable with Soul/Mind. Clamp to the current population.
+  let t = 5 + (hashStr(currentSeed) % 11); // 5..15
+  t = Math.min(t, Math.max(2, Math.ceil(INITIAL_SIZE / 2) - 1));
+  t = Math.max(2, Math.min(t, INITIAL_SIZE - 1));
+  return t;
+}
+
+function updateGoal() {
+  if (!goalBanner) return;
+  const pop = people.length;
+  goalTargetEl.textContent = balanceTarget;
+  goalBanner.classList.toggle('won', runOver && pop === balanceTarget);
+  goalBanner.classList.toggle('lost', runOver && pop !== balanceTarget);
+  // "Danger" once a single Space snap could overshoot the target.
+  goalBanner.classList.toggle('danger', !runOver && pop > balanceTarget && pop <= balanceTarget * 2);
+  if (runOver) {
+    goalGapEl.textContent = pop === balanceTarget ? 'balanced' : 'lost';
+  } else {
+    const gap = pop - balanceTarget;
+    goalGapEl.textContent = gap > 0 ? `${gap} to go` : '';
+  }
+}
+
+// Evaluate the population against the target after a snap settles.
+function evaluateBalance() {
+  const pop = people.length;
+  if (Math.abs(pop - balanceTarget) <= BALANCE_TOL) return showResult('win');
+  if (pop < balanceTarget - BALANCE_TOL) return showResult('loss');
+  updateGoal(); // still above target — keep playing
+}
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ─── Initial render ───
@@ -190,6 +243,7 @@ snapBtn.setAttribute('data-mode', currentMode);
 updateModeUI();
 updatePanel();
 updateAmbient();
+messageEl.textContent = `${INITIAL_SIZE} souls. Balance the universe to exactly ${balanceTarget}.`;
 // Hero intro: shown only on first visit, before the loading screen fades out.
 // Sequence is hero (2.4s) → loading fade → onboarding (if applicable).
 let heroSeen;
@@ -338,6 +392,7 @@ function updatePanel() {
   tickNumber(panelSize, INITIAL_SIZE);
   tickNumber(panelSnap, snapCount);
   tickNumber(panelRemaining, people.length);
+  updateGoal();
   renderCareerStats();
   renderSeedRow();
   renderModeUsage();
@@ -505,6 +560,13 @@ snapBtn.addEventListener('click', () => {
 });
 
 function runMode() {
+  // Once the universe is decided, only the Time stone (undo) may act — rewind
+  // the fatal snap and try again, otherwise start a new universe.
+  if (runOver && currentMode !== 'time') {
+    flashMessage('The universe is decided. Rewind with Time, or begin anew.');
+    return;
+  }
+
   const mode = MODES[currentMode];
   const plan = mode.plan({ people, history, selected });
 
@@ -585,9 +647,7 @@ function runRemove(plan) {
       snapBtn.classList.remove('snap-feedback');
       snapBtn.disabled = false;
       busy = false;
-      if (people.length <= 1) {
-        playEndgameCinematic();
-      }
+      evaluateBalance();
     });
   });
 }
@@ -660,6 +720,9 @@ function runUndo() {
   updatePanel();
   updateAmbient();
   dismissEndgame();
+  // A rewind un-decides a lost/won universe — back in play from the prior state.
+  runOver = false;
+  updateGoal();
   messageEl.textContent = `Time rewound. ${people.length} restored.`;
   messageEl.classList.remove('final');
   snapBtn.disabled = false;
@@ -879,54 +942,85 @@ function showRaceResults(results) {
 function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
 // ─── End-game cinematic ───
-function playEndgameCinematic() {
-  // Final state overlay.
+// Show the Balance Challenge verdict. `kind` is 'win' or 'loss'.
+function showResult(kind) {
+  runOver = true;
   const overlay = document.getElementById('endgame');
   const titleEl = document.getElementById('endgameTitle');
   const subEl = document.getElementById('endgameSub');
+  const streakEl = document.getElementById('endgameStreak');
+  const rewindBtn = document.getElementById('endgameRewind');
+  const closeBtn = document.getElementById('endgameClose');
   if (!overlay) return;
-  if (people.length === 1) {
-    titleEl.textContent = people[0].name.toUpperCase();
-    subEl.textContent = 'The last soul. The universe is balanced.';
-  } else {
-    titleEl.textContent = 'NOTHING';
-    subEl.textContent = 'Perfect balance. Nothing remains.';
-  }
-  overlay.classList.add('visible');
+  const pop = people.length;
 
-  // Sound: dip the ambient murmur, play a soft chord swell on top.
+  overlay.classList.remove('win', 'loss');
+  document.body.classList.add('endgame-active');
+  messageEl.classList.add('final');
+
+  // Sound: dip the ambient murmur, play a chord swell on top, then restore.
   setAmbientLevel(0.05);
   setTimeout(() => playEndgameChord(), 350);
-  // Restore ambient gradually after the swell finishes.
   setTimeout(() => setAmbientLevel(INITIAL_SIZE ? people.length / INITIAL_SIZE : 0), 4500);
 
-  // Body class so we can brighten the nebula + starfield via CSS.
-  document.body.classList.add('endgame-active');
-
-  // Camera dolly toward survivor's lat/lng (or pull back if none).
-  if (people.length === 1) {
-    const survivor = people[0];
-    const target = globe.latLngToVector3(survivor.lat, survivor.lng, 1.0);
-    const start = camera.position.clone();
-    const end = target.clone().normalize().multiplyScalar(2.0);
-    const dur = 1800;
-    const t0 = performance.now();
-    function step() {
-      const t = Math.min(1, (performance.now() - t0) / dur);
-      const eased = 1 - Math.pow(1 - t, 3);
-      camera.position.lerpVectors(start, end, eased);
-      camera.lookAt(0, 0, 0);
-      if (t < 1) requestAnimationFrame(step);
+  if (kind === 'win') {
+    stats.recordWin();
+    overlay.classList.add('win');
+    if (pop === 1) {
+      titleEl.textContent = people[0].name.toUpperCase();
+      subEl.textContent = 'The last soul. Perfectly balanced.';
+      dollyToSurvivor();
+    } else {
+      titleEl.textContent = 'BALANCED';
+      subEl.textContent = `Exactly ${balanceTarget} remain. Perfectly balanced, as all things should be.`;
     }
-    step();
+    const s = stats.get();
+    if (streakEl) {
+      streakEl.hidden = false;
+      streakEl.textContent = s.winStreak > 1
+        ? `${s.winStreak} balanced in a row · best ${s.bestStreak}`
+        : `Best streak ${s.bestStreak}`;
+    }
+    if (rewindBtn) rewindBtn.hidden = true;
+    if (closeBtn) closeBtn.textContent = 'Next universe';
+  } else {
+    stats.recordLoss();
+    overlay.classList.add('loss');
+    titleEl.textContent = pop === 0 ? 'OBLIVION' : 'OVERSHOT';
+    subEl.textContent = pop === 0
+      ? `Nothing remains. Balance was ${balanceTarget}.`
+      : `${pop} survive — but balance was ${balanceTarget}. You went too far.`;
+    if (streakEl) streakEl.hidden = true;
+    // Offer the Time-stone rewind only when there's a snap to undo.
+    if (rewindBtn) rewindBtn.hidden = history.size() === 0;
+    if (closeBtn) closeBtn.textContent = 'New universe';
   }
 
-  messageEl.classList.add('final');
-  snapBtn.disabled = true;
+  overlay.classList.add('visible');
+  updateGoal();
+}
+
+// Slow camera push toward the final survivor — used for a 1-soul win.
+function dollyToSurvivor() {
+  if (people.length !== 1) return;
+  const survivor = people[0];
+  const target = globe.latLngToVector3(survivor.lat, survivor.lng, 1.0);
+  const start = camera.position.clone();
+  const end = target.clone().normalize().multiplyScalar(2.0);
+  const dur = 1800;
+  const t0 = performance.now();
+  function step() {
+    const t = Math.min(1, (performance.now() - t0) / dur);
+    const eased = 1 - Math.pow(1 - t, 3);
+    camera.position.lerpVectors(start, end, eased);
+    camera.lookAt(0, 0, 0);
+    if (t < 1) requestAnimationFrame(step);
+  }
+  step();
 }
 
 function dismissEndgame() {
-  document.getElementById('endgame')?.classList.remove('visible');
+  document.getElementById('endgame')?.classList.remove('visible', 'win', 'loss');
   document.body.classList.remove('endgame-active');
   // Re-enable the gauntlet so Time Stone can still rewind from the
   // balanced state. If snap mode is selected with 1 person, plan()
@@ -943,6 +1037,8 @@ function reset() {
   stats.recordReset();
   people = generatePeople();
   INITIAL_SIZE = people.length;
+  balanceTarget = computeTarget();
+  runOver = false;
   snapCount = 0;
   populationHistory = [INITIAL_SIZE];
   immortalSet.clear();
@@ -950,7 +1046,7 @@ function reset() {
   history.clear();
   sortAbort = true;
   snapQuoteEl.textContent = '';
-  messageEl.textContent = `${INITIAL_SIZE} souls. One snap away from balance.`;
+  messageEl.textContent = `${INITIAL_SIZE} souls. Balance the universe to exactly ${balanceTarget}.`;
   messageEl.classList.remove('final');
   snapBtn.classList.remove('snap-feedback');
   snapBtn.disabled = false;
@@ -1055,6 +1151,8 @@ function applyImportedNames(names) {
     lng: coords[i][1]
   }));
   INITIAL_SIZE = people.length;
+  balanceTarget = computeTarget();
+  runOver = false;
   snapCount = 0;
   populationHistory = [INITIAL_SIZE];
   immortalSet.clear();
@@ -1063,10 +1161,11 @@ function applyImportedNames(names) {
   renderPeople(people);
   chips.render(people);
   panelStatsSection.hidden = true;
+  dismissEndgame();
   updatePanel();
   updateAmbient();
   refreshDotStates();
-  messageEl.textContent = `${INITIAL_SIZE} souls of your choosing. The snap doesn't care who.`;
+  messageEl.textContent = `${INITIAL_SIZE} souls of your choosing. Balance to exactly ${balanceTarget}.`;
   messageEl.classList.remove('final');
   snapBtn.disabled = false;
 }
@@ -1193,7 +1292,16 @@ document.getElementById('shareBtn')?.addEventListener('click', async () => {
 });
 
 // ─── Endgame overlay close ───
-document.getElementById('endgameClose')?.addEventListener('click', dismissEndgame);
+// After a verdict, "Continue" starts a fresh universe; mid-cinematic it just
+// dismisses. The Rewind button undoes the fatal snap (Time-stone escape hatch).
+document.getElementById('endgameClose')?.addEventListener('click', () => {
+  if (runOver) reset();
+  else dismissEndgame();
+});
+document.getElementById('endgameRewind')?.addEventListener('click', () => {
+  if (busy) return;
+  runUndo();
+});
 
 // ─── Shortcuts FAB click — toggle panel ───
 document.querySelector('.shortcuts-trigger')?.addEventListener('click', () => {

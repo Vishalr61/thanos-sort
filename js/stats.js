@@ -12,7 +12,12 @@ const DEFAULT = {
   universesReset: 0,
   fastestSortMs: null,
   fastestSortLabel: null,
-  modeUseCount: {} // { snap: 12, mind: 3, ... }
+  modeUseCount: {}, // { snap: 12, mind: 3, ... }
+  // Balance Challenge: land on the exact target survivor count.
+  challengeWins: 0,
+  challengeLosses: 0,
+  winStreak: 0,
+  bestStreak: 0
 };
 
 let data = load();
@@ -45,6 +50,19 @@ export function recordSnap(modeId, eliminated) {
 
 export function recordReset() {
   data.universesReset += 1;
+  save();
+}
+
+export function recordWin() {
+  data.challengeWins += 1;
+  data.winStreak += 1;
+  if (data.winStreak > data.bestStreak) data.bestStreak = data.winStreak;
+  save();
+}
+
+export function recordLoss() {
+  data.challengeLosses += 1;
+  data.winStreak = 0;
   save();
 }
 
